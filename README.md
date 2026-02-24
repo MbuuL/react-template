@@ -52,22 +52,13 @@ src/
 
 ## Routing
 
-Routes are defined as files under `src/routes/`. The `@tanstack/router-plugin` for Vite automatically discovers route files and generates the route tree at `src/routeTree.gen.ts`. Auto code splitting is enabled by default.
+Routes are defined as files under `src/routes/`. The `@tanstack/router-plugin` for Vite watches for new route files while the dev server is running, automatically scaffolds the boilerplate, and updates `src/routeTree.gen.ts`.
 
-To add a new route, create a new file in `src/routes/`:
+To add a new route:
 
-```tsx
-// src/routes/dashboard.tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/dashboard')({
-  component: DashboardPage,
-})
-
-function DashboardPage() {
-  return <div>Dashboard</div>
-}
-```
+1. Start the dev server (`pnpm dev`)
+2. Create a new file under `src/routes/` — e.g. `src/routes/dashboard.tsx`
+3. @tanstack/router will scaffold the file and register the route in `routeTree.gen.ts` automatically
 
 ## Data Fetching
 

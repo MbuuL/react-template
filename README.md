@@ -1,73 +1,92 @@
-# React + TypeScript + Vite
+# template-react
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React starter template with a modern, opinionated stack for building scalable web applications.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Tool | Purpose |
+|------|---------|
+| [React 19](https://react.dev) | UI library |
+| [TypeScript](https://www.typescriptlang.org) | Type safety |
+| [Vite 7](https://vite.dev) + [SWC](https://swc.rs) | Build tool & Fast Refresh |
+| [Tailwind CSS v4](https://tailwindcss.com) | Utility-first styling |
+| [@tanstack/router](https://tanstack.com/router) | Type-safe file-based routing |
+| [@tanstack/react-query](https://tanstack.com/query) | Async state & data fetching |
+| [ESLint](https://eslint.org) + [Prettier](https://prettier.io) | Linting & formatting |
 
-## React Compiler
+## Getting Started
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+```bash
+# Install dependencies
+pnpm install
 
-## Expanding the ESLint configuration
+# Start the development server
+pnpm dev
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Start with network access (for mobile/device testing)
+pnpm dev:host
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start development server |
+| `pnpm dev:host` | Start development server exposed on the network |
+| `pnpm build` | Type-check and build for production |
+| `pnpm preview` | Preview the production build locally |
+| `pnpm lint` | Run ESLint |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project Structure
+
 ```
+src/
+├── routes/         # File-based routes (auto-discovered by @tanstack/router)
+│   ├── __root.tsx  # Root layout
+│   ├── index.tsx   # / route
+│   └── about.tsx   # /about route
+├── main.tsx        # Application entry point
+├── index.css       # Global styles
+└── routeTree.gen.ts  # Auto-generated route tree (do not edit manually)
+```
+
+## Routing
+
+Routes are defined as files under `src/routes/`. The `@tanstack/router-plugin` for Vite automatically discovers route files and generates the route tree at `src/routeTree.gen.ts`. Auto code splitting is enabled by default.
+
+To add a new route, create a new file in `src/routes/`:
+
+```tsx
+// src/routes/dashboard.tsx
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/dashboard')({
+  component: DashboardPage,
+})
+
+function DashboardPage() {
+  return <div>Dashboard</div>
+}
+```
+
+## Data Fetching
+
+`@tanstack/react-query` is set up and ready to use. The `QueryClient` is configured in `main.tsx`.
+
+```tsx
+import { useQuery } from '@tanstack/react-query'
+
+function MyComponent() {
+  const { data, isPending } = useQuery({
+    queryKey: ['todos'],
+    queryFn: () => fetch('/api/todos').then(res => res.json()),
+  })
+
+  if (isPending) return <div>Loading...</div>
+  return <ul>{data.map(todo => <li key={todo.id}>{todo.title}</li>)}</ul>
+}
+```
+
+## Styling
+
+Tailwind CSS v4 is integrated via the `@tailwindcss/vite` plugin — no separate config file needed. Use utility classes directly in your components.
